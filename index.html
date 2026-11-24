@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PRISM BREAKER // OVERDRIVE</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 30,16 16,30 2,16' fill='%2300eeff' stroke='%23050811' stroke-width='2'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <!-- TOP TELEMETRY HUD -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <div class="telemetry-chip wave-chip" id="hud-wave">ВОЛНА 01</div>
+        <div class="shields-strip" id="hud-shields" aria-label="Core Shields"></div>
+        <div class="telemetry-chip credits-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+          </svg>
+          <span id="hud-credits">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="xp-cluster">
+          <div class="xp-header">
+            <span id="hud-lvl-label">УРОВЕНЬ <span class="xp-level-val" id="hud-lvl">1</span></span>
+            <span id="hud-xp-text">0 / 95</span>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="hud-xp-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="hud-icon-btn" id="btn-stats-top" title="Stats & Leaderboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span id="lbl-stats-top">РЕЙТИНГ</span>
+        </button>
+        <button class="hud-icon-btn" id="btn-armory-top" title="Armory">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+          <span id="lbl-armory-top">АРСЕНАЛ</span>
+        </button>
+        <button class="hud-icon-btn" id="btn-theme" title="HUD Theme">
+          <span class="theme-dot" id="theme-dot"></span>
+          <span id="lbl-theme-short">NEO</span>
+        </button>
+        <button class="hud-icon-btn" id="btn-perf" title="Graphics Mode">HQ</button>
+        <button class="hud-icon-btn" id="btn-lang">RU</button>
+        <button class="hud-icon-btn" id="btn-mute" aria-label="Audio"></button>
+      </div>
+    </header>
+
+    <!-- MAIN TACTICAL WORKSPACE -->
+    <main id="stage-layout">
+      <!-- LEFT TELEMETRY WING (DESKTOP) -->
+      <aside class="side-wing" id="left-wing">
+        <section class="wing-panel">
+          <div class="wing-label">
+            <span id="lbl-style-rank">РАНГ СТИЛЯ</span>
+            <span id="lbl-orbs-count" class="accent-cyan">6 СФЕР</span>
+          </div>
+          <div class="rank-display">
+            <div class="rank-emblem rank-D" id="rank-emblem">D</div>
+            <div class="rank-meta">
+              <div class="rank-combo-num" id="rank-combo">0 ХИТОВ</div>
+              <div class="rank-bonus-text" id="rank-bonus">+0% CR</div>
+              <div class="rank-bar-track"><div class="rank-bar-fill" id="rank-bar-fill"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="wing-panel grow">
+          <div class="wing-label">
+            <span id="lbl-active-mods">АКТИВНЫЕ МОДУЛИ</span>
+            <span id="lbl-mods-count" class="accent-cyan">0</span>
+          </div>
+          <div id="perks-list">
+            <div class="perk-empty" id="perk-empty-text">Собирайте осколки опыта с разрушенных блоков для выбора улучшений.</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER CANVAS ARENA -->
+      <section id="arena-shell">
+        <div id="arena-frame">
+          <div class="corner-bracket cb-tl"></div>
+          <div class="corner-bracket cb-tr"></div>
+          <div class="corner-bracket cb-bl"></div>
+          <div class="corner-bracket cb-br"></div>
+
+          <div id="boss-hud">
+            <div class="boss-hud-top">
+              <span id="boss-name-label">ДРЕДНОУТ СЕКТОРА MK-I</span>
+              <span id="boss-hp-label">1000 / 1000</span>
+            </div>
+            <div class="boss-bar-track"><div class="boss-bar-fill" id="boss-bar-fill"></div></div>
+          </div>
+
+          <div id="arena-phase-pill">НАВЕДИТЕ ЛАЗЕР И ВЫСТРЕЛИТЕ</div>
+          <div id="mobile-rank-badge">D // 0</div>
+
+          <canvas id="game-canvas"></canvas>
+        </div>
+      </section>
+
+      <!-- RIGHT TACTICAL WING (DESKTOP) -->
+      <aside class="side-wing" id="right-wing">
+        <section class="wing-panel">
+          <div class="wing-label">
+            <span id="lbl-tactical">ОРБИТАЛЬНАЯ ПОДДЕРЖКА</span>
+          </div>
+
+          <!-- FREE ULTIMATE: PRISM BEAM -->
+          <button class="tac-btn ult-btn" id="btn-ult" disabled>
+            <div class="ult-fill" id="ult-btn-fill"></div>
+            <div class="tac-icon-box accent-magenta">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+                <circle cx="12" cy="12" r="2.6" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <div class="tac-text">
+              <div class="tac-title" id="lbl-ult-title">ЛУЧ ПРИЗМЫ [E]</div>
+              <div class="tac-sub" id="lbl-ult-sub">Заряд: 0%</div>
+            </div>
+            <span class="ult-pill" id="lbl-ult-badge">0%</span>
+          </button>
+
+          <button class="tac-btn ad-ion" id="btn-ion">
+            <div class="tac-icon-box accent-cyan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20"></path>
+                <path d="M8 4v16"></path>
+                <path d="M16 4v16"></path>
+                <path d="M4 12h16" stroke-dasharray="2 2"></path>
+              </svg>
+            </div>
+            <div class="tac-text">
+              <div class="tac-title" id="lbl-ion-title">ИОННЫЙ ЛУЧ</div>
+              <div class="tac-sub" id="lbl-ion-sub">Выжигает всю арену</div>
+            </div>
+            <span class="ad-pill">AD</span>
+          </button>
+
+          <button class="tac-btn ad-overclock" id="btn-overclock">
+            <div class="tac-icon-box accent-gold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div class="tac-text">
+              <div class="tac-title" id="lbl-oc-title">ОВЕРКЛОК x2</div>
+              <div class="tac-sub" id="lbl-oc-sub">Урон и кредиты (3 волны)</div>
+            </div>
+            <span class="ad-pill" id="lbl-oc-badge">AD</span>
+          </button>
+
+          <div class="tac-controls-grid">
+            <button class="tac-mini-btn" id="btn-speed">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <polygon points="13 4 23 12 13 20 13 4"></polygon>
+              </svg>
+              <span id="lbl-speed">x1 СКОР.</span>
+            </button>
+
+            <button class="tac-mini-btn" id="btn-recall" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <span id="lbl-recall">СБОР СФЕР</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="wing-panel grow">
+          <div class="wing-label">
+            <span id="lbl-combat-guide">УПРАВЛЕНИЕ</span>
+          </div>
+          <div class="controls-legend" id="controls-legend"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- MOBILE ULTIMATE BAR (SHOWN ON <= 1020px) -->
+    <div id="mob-ult-wrap">
+      <button class="mob-ult-btn" id="mob-ult" disabled>
+        <div class="ult-fill" id="mob-ult-fill"></div>
+        <span class="mob-ult-content">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+          </svg>
+          <span id="mob-ult-lbl">ЛУЧ ПРИЗМЫ: 0%</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- MOBILE BOTTOM DOCK -->
+    <footer id="mobile-dock">
+      <button class="mob-btn ad-ion" id="mob-ion">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2v20M7 5v14M17 5v14"></path>
+        </svg>
+        <span id="mob-ion-lbl">ЛУЧ [AD]</span>
+      </button>
+      <button class="mob-btn ad-overclock" id="mob-overclock">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span id="mob-oc-lbl">x2 [AD]</span>
+      </button>
+      <button class="mob-btn" id="mob-speed">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="5 4 15 12 5 20 5 4"></polygon>
+          <polygon points="13 4 23 12 13 20 13 4"></polygon>
+        </svg>
+        <span id="mob-speed-lbl">x1</span>
+      </button>
+      <button class="mob-btn" id="mob-recall" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+        <span id="mob-recall-lbl">СБОР СФЕР</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- TITLE OVERLAY -->
+  <div class="overlay-layer open" id="overlay-title">
+    <div class="title-card">
+      <div class="title-eyebrow" id="title-eyebrow">ТАКТИЧЕСКИЙ РОГАЛИК-АРКАНОИД</div>
+      <div class="title-main">PRISM BREAKER</div>
+      <div class="title-sub">// OVERDRIVE</div>
+      <div class="title-tagline" id="title-tagline">
+        Прицельный залп, кинетическое парирование платформой, мифические синергии и управляемый Луч Призмы.
+      </div>
+      <div class="title-stats-row">
+        <div class="stat-tile">
+          <div class="stat-tile-lbl" id="lbl-best-wave">РЕКОРД ВОЛНЫ</div>
+          <div class="stat-tile-val" id="val-best-wave">01</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-lbl" id="lbl-title-credits">КРЕДИТЫ</div>
+          <div class="stat-tile-val accent-gold" id="val-title-credits">0</div>
+        </div>
+      </div>
+      <button class="cta-primary" id="btn-play">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="6 3 20 12 6 21 6 3"></polygon>
+        </svg>
+        <span id="lbl-play">ИГРАТЬ</span>
+      </button>
+      <div class="title-secondary-row">
+        <button class="cta-secondary" id="btn-title-armory">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+          </svg>
+          <span id="lbl-title-armory">АРСЕНАЛ</span>
+        </button>
+        <button class="cta-secondary" id="btn-title-stats">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span id="lbl-title-stats">СТАТИСТИКА</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROGUELIKE 3-CARD DRAFT MODAL -->
+  <div class="overlay-layer" id="modal-draft">
+    <div class="draft-shell">
+      <div class="draft-header">
+        <div class="draft-kicker" id="draft-kicker">УРОВЕНЬ ПОВЫШЕН // МОДУЛЬ ГОТОВ</div>
+        <div class="draft-title" id="draft-title">ВЫБЕРИТЕ БОЕВОЕ УЛУЧШЕНИЕ</div>
+      </div>
+      <div class="draft-grid" id="draft-cards-grid"></div>
+      <button class="draft-reroll-btn" id="btn-draft-reroll">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span id="lbl-draft-reroll">ОБНОВИТЬ КАРТЫ</span>
+        <span class="ad-pill">AD</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PERMANENT ARMORY MODAL -->
+  <div class="overlay-layer" id="modal-armory">
+    <div class="panel-modal-box">
+      <div class="modal-head">
+        <div class="modal-head-title" id="armory-modal-title">АРСЕНАЛ // ПОСТОЯННЫЕ АПГРЕЙДЫ</div>
+        <button class="hud-icon-btn" id="btn-close-armory" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="armory-subheader">
+        <span class="armory-hint" id="armory-sub-hint">Усиления сохраняются между забегами</span>
+        <span class="armory-credits" id="armory-credits-val">0 CR</span>
+      </div>
+      <div class="armory-list" id="armory-list"></div>
+    </div>
+  </div>
+
+  <!-- PERSONAL STATS & GLOBAL LEADERBOARD MODAL -->
+  <div class="overlay-layer" id="modal-stats">
+    <div class="panel-modal-box">
+      <div class="modal-head">
+        <div class="modal-head-title" id="stats-modal-title">ДОСЬЕ ПИЛОТА // РЕЙТИНГ</div>
+        <button class="hud-icon-btn" id="btn-close-stats" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" id="tab-stats-personal">ЛИЧНАЯ</button>
+        <button class="modal-tab-btn" id="tab-stats-global">МИРОВОЙ ТОП</button>
+      </div>
+
+      <div class="stats-pane active" id="stats-personal-pane">
+        <div class="stats-grid" id="stats-grid"></div>
+      </div>
+
+      <div class="stats-pane" id="stats-global-pane">
+        <div class="lb-status" id="lb-status"></div>
+        <div class="lb-list" id="lb-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div class="overlay-layer" id="modal-gameover">
+    <div class="panel-modal-box gameover-box">
+      <div class="title-eyebrow accent-crimson" id="go-kicker">ЩИТЫ ЯДРА ПРОБИТЫ</div>
+      <div class="title-main title-main--danger" id="go-title">СЕКТОР ПОТЕРЯН</div>
+
+      <div class="gameover-grid">
+        <div class="stat-tile">
+          <div class="stat-tile-lbl" id="go-lbl-wave">ВОЛНА</div>
+          <div class="stat-tile-val" id="go-val-wave">1</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-lbl" id="go-lbl-blocks">БЛОКОВ</div>
+          <div class="stat-tile-val" id="go-val-blocks">0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-lbl" id="go-lbl-combo">МАКС. КОМБО</div>
+          <div class="stat-tile-val accent-magenta" id="go-val-combo">0</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-lbl" id="go-lbl-credits">КРЕДИТЫ</div>
+          <div class="stat-tile-val accent-gold" id="go-val-credits">+0</div>
+        </div>
+      </div>
+
+      <button class="cta-ad-revive" id="btn-go-revive">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span id="go-lbl-revive">ВОСКРЕСНУТЬ + ЭМИ [AD]</span>
+      </button>
+
+      <div class="gameover-actions">
+        <button class="cta-secondary" id="btn-go-armory">
+          <span id="go-lbl-armory">АРСЕНАЛ</span>
+        </button>
+        <button class="cta-primary cta-primary--compact" id="btn-go-retry">
+          <span id="go-lbl-retry">ЗАНОВО</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
