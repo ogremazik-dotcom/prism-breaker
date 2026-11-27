@@ -42,11 +42,19 @@ const arenaFrame = document.getElementById('arena-frame');
 const THEME_ORDER = ['cyber', 'solar', 'arctic'];
 const keysHeld = { left: false, right: false };
 let modalReturnMode = 'title';
+let tutorialReturnToPause = false;
 let currentDraftChoices = [];
 
 function isPauseModalOpen() {
   return document.getElementById('modal-armory').classList.contains('open')
-      || document.getElementById('modal-stats').classList.contains('open');
+      || document.getElementById('modal-stats').classList.contains('open')
+      || document.getElementById('modal-pause').classList.contains('open')
+      || document.getElementById('modal-tutorial').classList.contains('open');
+}
+
+function updatePauseButtonVisibility() {
+  const btn = document.getElementById('btn-pause');
+  btn.style.display = game.screenMode === 'playing' ? 'inline-flex' : 'none';
 }
 
 /* =========================================================================
@@ -64,6 +72,19 @@ function applyThemeAndPerf() {
 
   document.body.classList.toggle('perf-low', !!meta.lowPerf);
   document.getElementById('btn-perf').textContent = meta.lowPerf ? tr('perfEco') : tr('perfHigh');
+}
+
+function renderTutorialList() {
+  const steps = tr('tutSteps') || [];
+  document.getElementById('tut-list').innerHTML = steps.map(([num, cls, title, desc]) => `
+    <div class="tut-step ${cls}">
+      <div class="tut-badge">${num}</div>
+      <div>
+        <div class="tut-step-title">${title}</div>
+        <div class="tut-step-desc">${desc}</div>
+      </div>
+    </div>
+  `).join('');
 }
 
 function applyStaticLocalization() {
@@ -91,6 +112,17 @@ function applyStaticLocalization() {
   document.getElementById('lbl-play').textContent = tr('play');
   document.getElementById('lbl-title-armory').textContent = tr('armoryShort');
   document.getElementById('lbl-title-stats').textContent = tr('titleStats');
+
+  document.getElementById('pause-kicker').textContent = tr('pauseKicker');
+  document.getElementById('pause-title').textContent = tr('pauseTitle');
+  document.getElementById('lbl-pause-resume').textContent = tr('pauseResume');
+  document.getElementById('lbl-pause-tutorial').textContent = tr('pauseTutorial');
+  document.getElementById('lbl-pause-restart').textContent = tr('pauseRestart');
+  document.getElementById('lbl-pause-menu').textContent = tr('pauseMenu');
+
+  document.getElementById('tut-modal-title').textContent = tr('tutTitle');
+  document.getElementById('lbl-tut-start').textContent = tr('tutStart');
+  renderTutorialList();
 
   document.getElementById('draft-kicker').textContent = tr('draftKicker');
   document.getElementById('draft-title').textContent = tr('draftTitle');
@@ -221,6 +253,7 @@ function updateHud() {
   mobBadge.style.color = rank.color;
 
   updateUltUI();
+  updatePauseButtonVisibility();
 
   const pill = document.getElementById('arena-phase-pill');
   const bossActive = world.blocks.some(b => b.type === 'boss');
@@ -417,6 +450,7 @@ function selectDraftPerk(id) {
     document.getElementById('modal-draft').classList.remove('open');
     game.screenMode = 'playing';
     game.lastFrameTs = performance.now();
+    updatePauseButtonVisibility();
   }
 }
 
@@ -433,8 +467,81 @@ function rerollDraftCards() {
 }
 
 /* =========================================================================
-   3. ARMORY, PERSONAL STATS & GLOBAL LEADERBOARD
+   3. PAUSE, TUTORIAL, ARMORY, PERSONAL STATS & GLOBAL LEADERBOARD
    ========================================================================= */
+function openPause() {
+  if (game.screenMode !== 'playing') return;
+  if (document.getElementById('modal-pause').classList.contains('open')) return;
+  AudioFX.uiClick();
+  document.getElementById('modal-armory').classList.remove('open');
+  document.getElementById('modal-stats').classList.remove('open');
+  document.getElementById('modal-tutorial').classList.remove('open');
+  modalReturnMode = 'playing';
+  setSystemPause(true);
+  YandexSDK.gameplayStop();
+  document.getElementById('modal-pause').classList.add('open');
+}
+
+function closePause() {
+  AudioFX.uiClick();
+  document.getElementById('modal-pause').classList.remove('open');
+  if (game.screenMode === 'playing' && !isPauseModalOpen()) {
+    setSystemPause(false);
+    YandexSDK.gameplayStart();
+  }
+}
+
+function openTutorial(fromPause = false) {
+  tutorialReturnToPause = fromPause;
+  if (fromPause) {
+    document.getElementById('modal-pause').classList.remove('open');
+  } else if (game.screenMode === 'playing' && !game.systemPaused) {
+    modalReturnMode = 'playing';
+    setSystemPause(true);
+    YandexSDK.gameplayStop();
+  }
+  renderTutorialList();
+  document.getElementById('modal-tutorial').classList.add('open');
+}
+
+function closeTutorial() {
+  AudioFX.uiClick();
+  document.getElementById('modal-tutorial').classList.remove('open');
+  if (!meta.tutorialSeen) {
+    meta.tutorialSeen = true;
+    saveMeta();
+  }
+
+  if (tutorialReturnToPause) {
+    tutorialReturnToPause = false;
+    document.getElementById('modal-pause').classList.add('open');
+    return;
+  }
+
+  if (game.screenMode === 'playing' && !isPauseModalOpen()) {
+    setSystemPause(false);
+    YandexSDK.gameplayStart();
+  }
+}
+
+function returnToMainMenu() {
+  AudioFX.uiClick();
+  document.getElementById('modal-pause').classList.remove('open');
+  document.getElementById('modal-tutorial').classList.remove('open');
+  document.getElementById('modal-armory').classList.remove('open');
+  document.getElementById('modal-stats').classList.remove('open');
+  document.getElementById('modal-draft').classList.remove('open');
+  document.getElementById('modal-gameover').classList.remove('open');
+
+  saveMeta();
+  game.screenMode = 'title';
+  setSystemPause(false);
+  YandexSDK.gameplayStop();
+  document.getElementById('overlay-title').classList.add('open');
+  updateTitleStats();
+  updateHud();
+}
+
 function renderArmoryList() {
   document.getElementById('armory-credits-val').textContent = `${meta.credits.toLocaleString()} CR`;
   const list = document.getElementById('armory-list');
@@ -536,6 +643,7 @@ function openArmory() {
   if (document.getElementById('modal-armory').classList.contains('open')) return;
   if (game.screenMode === 'draft') return;
   document.getElementById('modal-stats').classList.remove('open');
+  document.getElementById('modal-pause').classList.remove('open');
   AudioFX.uiClick();
 
   if (!game.systemPaused && game.screenMode === 'playing') {
@@ -563,6 +671,7 @@ function openStats() {
   if (document.getElementById('modal-stats').classList.contains('open')) return;
   if (game.screenMode === 'draft') return;
   document.getElementById('modal-armory').classList.remove('open');
+  document.getElementById('modal-pause').classList.remove('open');
   AudioFX.uiClick();
 
   if (!game.systemPaused && game.screenMode === 'playing') {
@@ -606,6 +715,7 @@ function triggerGameOver() {
 
   document.getElementById('modal-gameover').classList.add('open');
   updateTitleStats();
+  updatePauseButtonVisibility();
 }
 
 function startNewRun() {
@@ -616,6 +726,8 @@ function startNewRun() {
   document.getElementById('modal-draft').classList.remove('open');
   document.getElementById('modal-armory').classList.remove('open');
   document.getElementById('modal-stats').classList.remove('open');
+  document.getElementById('modal-pause').classList.remove('open');
+  document.getElementById('modal-tutorial').classList.remove('open');
 
   meta.stats.runs++;
   saveMeta();
@@ -623,14 +735,19 @@ function startNewRun() {
   resetWorld();
   game.run = createFreshRun();
   game.screenMode = 'playing';
-  setSystemPause(false);
   setupInitialBoard();
   renderPerksSidebar();
   updateHud();
   updateBossHud();
   updateActionButtons();
   game.lastFrameTs = performance.now();
-  YandexSDK.gameplayStart();
+
+  if (!meta.tutorialSeen) {
+    openTutorial(false);
+  } else {
+    setSystemPause(false);
+    YandexSDK.gameplayStart();
+  }
 }
 
 /* =========================================================================
@@ -660,7 +777,7 @@ function bindInputs() {
     if (e.button !== undefined && e.button !== 0) return;
     AudioFX.boot();
     const run = game.run;
-    if (!run || game.screenMode !== 'playing') return;
+    if (!run || game.screenMode !== 'playing' || game.systemPaused) return;
 
     const pt = getCanvasCoords(e);
     if (run.ultTimer > 0) {
@@ -678,7 +795,7 @@ function bindInputs() {
 
   window.addEventListener('pointermove', (e) => {
     const run = game.run;
-    if (!run || game.screenMode !== 'playing') return;
+    if (!run || game.screenMode !== 'playing' || game.systemPaused) return;
 
     const pt = getCanvasCoords(e);
     if (run.ultTimer > 0) {
@@ -696,7 +813,7 @@ function bindInputs() {
 
   window.addEventListener('pointerup', () => {
     const run = game.run;
-    if (!run || game.screenMode !== 'playing') return;
+    if (!run || game.screenMode !== 'playing' || game.systemPaused) return;
     if (run.phase === 'aim' && run.isPointerAiming) {
       run.isPointerAiming = false;
       fireVolley();
@@ -707,8 +824,31 @@ function bindInputs() {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keysHeld.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keysHeld.right = true;
 
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (document.getElementById('modal-tutorial').classList.contains('open')) {
+        closeTutorial();
+        return;
+      }
+      if (document.getElementById('modal-pause').classList.contains('open')) {
+        closePause();
+        return;
+      }
+      if (document.getElementById('modal-armory').classList.contains('open')) {
+        closeArmory();
+        return;
+      }
+      if (document.getElementById('modal-stats').classList.contains('open')) {
+        closeStats();
+        return;
+      }
+      if (game.screenMode === 'playing' && !YandexSDK.isAdActive) {
+        openPause();
+        return;
+      }
+    }
+
     const run = game.run;
-    if (!run || game.screenMode !== 'playing') return;
+    if (!run || game.screenMode !== 'playing' || game.systemPaused) return;
 
     if (e.code === 'Space') {
       e.preventDefault();
@@ -731,7 +871,7 @@ function bindInputs() {
 
 function toggleSpeed() {
   const run = game.run;
-  if (!run) return;
+  if (!run || game.systemPaused) return;
   AudioFX.uiClick();
   run.speedMult = run.speedMult === 1 ? 2 : 1;
   updateActionButtons();
@@ -741,10 +881,22 @@ function bindButtons() {
   document.getElementById('btn-play').addEventListener('click', startNewRun);
   document.getElementById('btn-title-armory').addEventListener('click', openArmory);
   document.getElementById('btn-title-stats').addEventListener('click', openStats);
+  document.getElementById('btn-pause').addEventListener('click', openPause);
   document.getElementById('btn-armory-top').addEventListener('click', openArmory);
   document.getElementById('btn-stats-top').addEventListener('click', openStats);
   document.getElementById('btn-close-armory').addEventListener('click', closeArmory);
   document.getElementById('btn-close-stats').addEventListener('click', closeStats);
+
+  document.getElementById('btn-pause-resume').addEventListener('click', closePause);
+  document.getElementById('btn-pause-tutorial').addEventListener('click', () => {
+    AudioFX.uiClick();
+    openTutorial(true);
+  });
+  document.getElementById('btn-pause-restart').addEventListener('click', startNewRun);
+  document.getElementById('btn-pause-menu').addEventListener('click', returnToMainMenu);
+
+  document.getElementById('btn-close-tutorial').addEventListener('click', closeTutorial);
+  document.getElementById('btn-tut-start').addEventListener('click', closeTutorial);
 
   document.getElementById('tab-stats-personal').addEventListener('click', () => {
     AudioFX.uiClick();

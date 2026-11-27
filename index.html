@@ -37,6 +37,12 @@
       </div>
 
       <div class="hud-right">
+        <button class="hud-icon-btn" id="btn-pause" title="Pause [Esc / P]" aria-label="Pause" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
+            <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
+          </svg>
+        </button>
         <button class="hud-icon-btn" id="btn-stats-top" title="Stats & Leaderboard">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -285,6 +291,47 @@
           <span id="lbl-title-stats">СТАТИСТИКА</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div class="overlay-layer" id="modal-pause">
+    <div class="panel-modal-box pause-box">
+      <div class="title-eyebrow accent-cyan" id="pause-kicker">СИСТЕМА НА ПАУЗЕ</div>
+      <div class="pause-title" id="pause-title">ПАУЗА</div>
+      <div class="pause-actions">
+        <button class="cta-primary" id="btn-pause-resume">
+          <span id="lbl-pause-resume">ПРОДОЛЖИТЬ</span>
+        </button>
+        <button class="cta-secondary" id="btn-pause-tutorial">
+          <span id="lbl-pause-tutorial">ОБУЧЕНИЕ</span>
+        </button>
+        <button class="cta-secondary" id="btn-pause-restart">
+          <span id="lbl-pause-restart">НАЧАТЬ ЗАНОВО</span>
+        </button>
+        <button class="cta-secondary" id="btn-pause-menu">
+          <span id="lbl-pause-menu">В ГЛАВНОЕ МЕНЮ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST-LAUNCH TUTORIAL MODAL -->
+  <div class="overlay-layer" id="modal-tutorial">
+    <div class="panel-modal-box tutorial-box">
+      <div class="modal-head">
+        <div class="modal-head-title" id="tut-modal-title">БРИФИНГ ПИЛОТА // КАК ИГРАТЬ</div>
+        <button class="hud-icon-btn" id="btn-close-tutorial" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="tut-list" id="tut-list"></div>
+      <button class="cta-primary" id="btn-tut-start">
+        <span id="lbl-tut-start">ПОНЯТНО, В БОЙ!</span>
+      </button>
     </div>
   </div>
 

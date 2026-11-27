@@ -413,7 +413,7 @@ export function showArenaBanner(text, color = '#00eeff') {
 }
 
 export function spawnCapsule(x, y) {
-  if (world.capsules.length >= 4) return;
+  if (world.capsules.length >= 6) return;
   const roll = Math.random();
   let kind = 'split';
   if (roll < 0.28) kind = 'split';
@@ -755,8 +755,12 @@ export function shatterBlock(b) {
     game.run.pendingDrafts++;
     if (game.screenMode === 'playing') hooks.onOpenDraft();
   } else {
-    const capChance = (b.type === 'armored' || b.type === 'turret' || b.type === 'shielder' || b.type === 'bomb' || b.type === 'prism') ? 0.26 : 0.085;
-    if (Math.random() < capChance) spawnCapsule(cx, cy);
+    const capChance = (b.type === 'armored' || b.type === 'turret' || b.type === 'shielder' || b.type === 'bomb' || b.type === 'prism') ? 0.38 : 0.16;
+    game.run.capsulePity = (game.run.capsulePity || 0) + 1;
+    if (Math.random() < capChance || game.run.capsulePity >= 9) {
+      game.run.capsulePity = 0;
+      spawnCapsule(cx, cy);
+    }
   }
 
   const xpVal = b.type === 'boss' ? 36 : (b.type === 'armored' || b.type === 'turret' || b.type === 'shielder') ? 6 : (b.type === 'bomb' || b.type === 'prism') ? 6 : 4;

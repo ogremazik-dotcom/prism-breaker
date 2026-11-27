@@ -1074,47 +1074,103 @@ function drawCapsulesAndBolts(ctx) {
 
 function drawEnemyBolts(ctx) {
   if (world.enemyBolts.length === 0) return;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
 
   for (const bolt of world.enemyBolts) {
-    const mainCol = bolt.hostile ? '#ff2a4b' : '#ffcc33';
-    const coreCol = bolt.hostile ? '#ffd6de' : '#ffffff';
-
-    if (bolt.trail.length > 1) {
-      for (let i = 1; i < bolt.trail.length; i++) {
-        const frac = i / bolt.trail.length;
-        ctx.strokeStyle = mainCol;
-        ctx.globalAlpha = frac * 0.65;
-        ctx.lineWidth = bolt.r * 1.6 * frac;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(bolt.trail[i - 1].x, bolt.trail[i - 1].y);
-        ctx.lineTo(bolt.trail[i].x, bolt.trail[i].y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    const halo = ctx.createRadialGradient(bolt.x, bolt.y, 1, bolt.x, bolt.y, bolt.r * 2.8);
-    halo.addColorStop(0, coreCol);
-    halo.addColorStop(0.42, mainCol);
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(bolt.x, bolt.y, bolt.r * 2.8, 0, Math.PI * 2);
-    ctx.fill();
-
     if (bolt.hostile) {
-      ctx.strokeStyle = 'rgba(255, 160, 180, 0.85)';
-      ctx.lineWidth = 1.4;
+      // Дымный багровый след
+      if (bolt.trail.length > 1) {
+        ctx.save();
+        for (let i = 1; i < bolt.trail.length; i++) {
+          const frac = i / bolt.trail.length;
+          ctx.strokeStyle = `rgba(255, 24, 64, ${frac * 0.55})`;
+          ctx.lineWidth = bolt.r * 1.15 * frac;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bolt.trail[i - 1].x, bolt.trail[i - 1].y);
+          ctx.lineTo(bolt.trail[i].x, bolt.trail[i].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const outerR = bolt.r * 1.75;
+      const innerR = bolt.r * 0.68;
+      const spin = game.time * 7.5 + bolt.x * 0.05;
+      const pulse = 1 + 0.12 * Math.sin(game.time * 18);
+
+      ctx.save();
+      ctx.translate(bolt.x, bolt.y);
+
+      // Внешнее пульсирующее кольцо угрозы
+      ctx.strokeStyle = 'rgba(255, 60, 95, 0.88)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      ctx.arc(bolt.x, bolt.y, bolt.r * 1.45, 0, Math.PI * 2);
+      ctx.arc(0, 0, outerR * 1.2 * pulse, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Вращающийся колючий 4-конечный шип
+      ctx.rotate(spin);
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const ang = (Math.PI / 4) * k;
+        const rad = k % 2 === 0 ? outerR : innerR;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      ctx.fillStyle = '#ff1744';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Контрастное тёмное ядро (моментально отличает стан от светящихся сфер)
+      ctx.fillStyle = '#180208';
+      ctx.beginPath();
+      ctx.arc(0, 0, bolt.r * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ff8fa3';
+      ctx.beginPath();
+      ctx.arc(0, 0, bolt.r * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    } else {
+      // Отбитый Контр-Пари снаряд — яркий золотой заряд
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      if (bolt.trail.length > 1) {
+        for (let i = 1; i < bolt.trail.length; i++) {
+          const frac = i / bolt.trail.length;
+          ctx.strokeStyle = '#ffcc33';
+          ctx.globalAlpha = frac * 0.7;
+          ctx.lineWidth = bolt.r * 1.6 * frac;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bolt.trail[i - 1].x, bolt.trail[i - 1].y);
+          ctx.lineTo(bolt.trail[i].x, bolt.trail[i].y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      const halo = ctx.createRadialGradient(bolt.x, bolt.y, 1, bolt.x, bolt.y, bolt.r * 2.8);
+      halo.addColorStop(0, '#ffffff');
+      halo.addColorStop(0.42, '#ffcc33');
+      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(bolt.x, bolt.y, bolt.r * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
   }
-
-  ctx.restore();
 }
 
 function drawOrbsAndProjectiles(ctx) {

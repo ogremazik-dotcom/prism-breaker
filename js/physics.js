@@ -29,8 +29,8 @@ import {
 } from './combat.js';
 
 function getOrbTargetSpeed(o) {
-  const tierMult = o.tier >= 3 ? 1.36 : o.tier === 2 ? 1.24 : o.tier === 1 ? 1.14 : 1.0;
-  const hyperMult = o.hyperTimer > 0 ? 1.08 : 1.0;
+  const tierMult = o.tier >= 3 ? 1.22 : o.tier === 2 ? 1.14 : o.tier === 1 ? 1.07 : 1.0;
+  const hyperMult = o.hyperTimer > 0 ? 1.05 : 1.0;
   return o.baseSpeed * tierMult * hyperMult;
 }
 
@@ -533,11 +533,11 @@ function applyCapsuleReward(c) {
       });
     }
   } else if (c.kind === 'blaster') {
-    run.blasterTimer = Math.max(run.blasterTimer, 6.5);
+    run.blasterTimer = Math.max(run.blasterTimer, 8.5);
   } else if (c.kind === 'wide') {
-    run.wideTimer = Math.max(run.wideTimer, 12.0);
+    run.wideTimer = Math.max(run.wideTimer, 15.0);
   } else if (c.kind === 'slow') {
-    run.slowTimer = Math.max(run.slowTimer, 5.0);
+    run.slowTimer = Math.max(run.slowTimer, 6.5);
   }
 }
 
@@ -1002,7 +1002,7 @@ export function stepSimulation(rawDt) {
       const railPeriod = railStacks >= 2 ? 3 : 4;
       const isRailOrb = railStacks > 0 && (run.firedIndex % railPeriod === 0);
 
-      const speed = Math.max(470, Math.min(640, metrics.arenaH * 0.86));
+      const speed = Math.max(380, Math.min(510, metrics.arenaH * 0.69));
       const tx = run.turretX * metrics.arenaW;
       world.orbs.push({
         x: tx,

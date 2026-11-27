@@ -35,6 +35,7 @@ function defaultMeta() {
     muted: false,
     theme: 'cyber', // 'cyber' | 'solar' | 'arctic'
     lowPerf: detectLowPerfDefault(),
+    tutorialSeen: false,
     credits: 0,
     bestWave: 1,
     armory: { damage: 0, volley: 0, shields: 0, crit: 0, credits: 0 },
@@ -172,6 +173,7 @@ function mergeMetaData(src) {
   if (typeof src.muted === 'boolean') meta.muted = src.muted;
   if (src.theme && THEMES[src.theme]) meta.theme = src.theme;
   if (typeof src.lowPerf === 'boolean') meta.lowPerf = src.lowPerf;
+  if (typeof src.tutorialSeen === 'boolean') meta.tutorialSeen = meta.tutorialSeen || src.tutorialSeen;
   meta.credits = Math.max(meta.credits, Number(src.credits) || 0);
   meta.bestWave = Math.max(meta.bestWave, Number(src.bestWave) || 1);
 
@@ -293,6 +295,7 @@ export function createFreshRun() {
     ultTickAcc: 0,
     ultAngle: -Math.PI / 2,
     rallyTimer: 0,
+    capsulePity: 0,
     pressureInterval: 18,
     droneAngle: 0,
     droneFireTimer: 0.6,
