@@ -1,8 +1,7 @@
 import { SAVE_KEY } from './config.js';
 
 const LEADERBOARD_ID = 'prism_best_wave';
-// Когда создашь блок Rewarded Video в Adsgram (для Telegram), впиши сюда его ID, например '12345':
-const ADSGRAM_BLOCK_ID = '';
+const ADSGRAM_BLOCK_ID = '62301';
 
 let pauseHandler = () => {};
 let translateFn = (k) => k;
